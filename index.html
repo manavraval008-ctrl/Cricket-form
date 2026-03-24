@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cricket Tournament</title>
+
+  <style>
+    body {
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      font-family: Arial;
+      text-align: center;
+      color: white;
+    }
+
+    .box {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      margin: 20px auto;
+      width: 320px;
+      border-radius: 10px;
+    }
+
+    input, select {
+      padding: 10px;
+      margin: 6px;
+      width: 90%;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px;
+      background: orange;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 5px;
+    }
+
+    #qrBox { display:none; }
+
+    #popup, #livePopup {
+      display:none;
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.7);
+    }
+
+    .popup-content {
+      background:white;
+      color:black;
+      margin:40px auto;
+      padding:20px;
+      width:90%;
+      max-width:500px;
+      border-radius:10px;
+    }
+
+    table {
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+
+    th, td {
+      border:1px solid black;
+      padding:8px;
+    }
+
+    footer { margin-top:20px; color:lightgray; }
+  </style>
+</head>
+
+<body>
+
+<h1>🏏 Cricket Tournament</h1>
+
+<!-- ADMIN -->
+<div class="box">
+  <h3>Admin Login</h3>
+
+  <input type="password" id="adminPass" placeholder="Enter Password">
+  <button onclick="adminLogin()">Login</button>
+
+  <div id="adminPanel" style="display:none;">
+    <h3>Admin Panel</h3>
+
+    <input id="team1Name" placeholder="Team 1 Name">
+    <input id="team2Name" placeholder="Team 2 Name">
+    <button onclick="saveTeams()">Save Teams</button>
+
+    <h3>Live Score</h3>
+
+    <input id="batsman1" placeholder="Batsman 1">
+    <input id="b1runs" placeholder="Runs">
+    <input id="b1balls" placeholder="Balls">
+
+    <input id="batsman2" placeholder="Batsman 2">
+    <input id="b2runs" placeholder="Runs">
+    <input id="b2balls" placeholder="Balls">
+
+    <input id="bowler" placeholder="Bowler">
+    <input id="total" placeholder="Total Score (100/2)">
+
+    <button onclick="saveLive()">Update Score</button>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="box">
+  <select id="team"></select>
+
+  <input id="name" placeholder="Name">
+  <input id="phone" placeholder="Phone">
+
+  <button onclick="submitForm()">Submit</button>
+
+  <br><br>
+
+  <button onclick="showQR()">Pay Now 💳</button>
+
+  <div id="qrBox">
+    <img src="qr.png" width="200">
+  </div>
+</div>
+
+<button onclick="openPopup()">Team Details 📊</button>
+<button onclick="openLive()">Live Score 🏏</button>
+
+<!-- TEAM DETAILS -->
+<div id="popup">
+  <div class="popup-content">
+    <h3 id="team1Title"></h3>
+    <table id="team1Table"></table>
+
+    <h3 id="team2Title"></h3>
+    <table id="team2Table"></table>
+
+    <button onclick="closePopup()">Close</button>
+  </div>
+</div>
+
+<!-- LIVE -->
+<div id="livePopup">
+  <div class="popup-content">
+    <h3 id="liveTeam"></h3>
+
+    <table>
+      <tr>
+        <th>Player</th>
+        <th>Runs</th>
+        <th>Balls</th>
+      </tr>
+
+      <tr>
+        <td id="lb1"></td>
+        <td id="lr1"></td>
+        <td id="lba1"></td>
+      </tr>
+
+      <tr>
+        <td id="lb2"></td>
+        <td id="lr2"></td>
+        <td id="lba2"></td>
+      </tr>
+    </table>
+
+    <h4>Bowler: <span id="lbow"></span></h4>
+    <h4>Total: <span id="ltotal"></span></h4>
+
+    <button onclick="closeLive()">Close</button>
+  </div>
+</div>
+
+<footer>Made by Manav Raval 💙</footer>
+
+<script>
+
+// 🔐 ADMIN LOGIN (FIXED FINAL)
+function adminLogin(){
+  var pass = document.getElementById("adminPass").value.trim();
+
+  if(pass === "admin123"){
+    document.getElementById("adminPanel").style.display = "block";
+    alert("Login Success ✅");
+  } else {
+    alert("Wrong Password ❌");
+  }
+}
+
+// TEAM SAVE
+function saveTeams(){
+  var t1 = document.getElementById("team1Name").value || "Team A";
+  var t2 = document.getElementById("team2Name").value || "Team B";
+
+  localStorage.setItem("team1", t1);
+  localStorage.setItem("team2", t2);
+
+  loadTeams();
+  alert("Teams Saved");
+}
+
+// LOAD TEAM
+function loadTeams(){
+  var t1 = localStorage.getItem("team1") || "Team A";
+  var t2 = localStorage.getItem("team2") || "Team B";
+
+  var select = document.getElementById("team");
+  select.innerHTML = "<option>"+t1+"</option><option>"+t2+"</option>";
+}
+
+// FORM
+function submitForm(){
+  var name = document.getElementById("name").value;
+  var phone = document.getElementById("phone").value;
+  var team = document.getElementById("team").value;
+
+  var arr = JSON.parse(localStorage.getItem("players")) || [];
+  arr.push({name:name, phone:phone, team:team});
+  localStorage.setItem("players", JSON.stringify(arr));
+
+  alert("Added ✅");
+}
+
+// QR
+function showQR(){
+  var box = document.getElementById("qrBox");
+  box.style.display = (box.style.display==="none")?"block":"none";
+}
+
+// TEAM DETAILS
+function openPopup(){
+  document.getElementById("popup").style.display="block";
+
+  var arr = JSON.parse(localStorage.getItem("players")) || [];
+  var t1 = localStorage.getItem("team1") || "Team A";
+  var t2 = localStorage.getItem("team2") || "Team B";
+
+  document.getElementById("team1Title").innerText = t1;
+  document.getElementById("team2Title").innerText = t2;
+
+  var table1 = document.getElementById("team1Table");
+  var table2 = document.getElementById("team2Table");
+
+  table1.innerHTML="<tr><th>Name</th></tr>";
+  table2.innerHTML="<tr><th>Name</th></tr>";
+
+  arr.forEach(function(p){
+    var row="<tr><td>"+p.name+"</td></tr>";
+    if(p.team===t1){table1.innerHTML+=row;}
+    else{table2.innerHTML+=row;}
+  });
+}
+
+function closePopup(){
+  document.getElementById("popup").style.display="none";
+}
+
+// LIVE SAVE
+function saveLive(){
+  var data={
+    b1:batsman1.value,
+    r1:b1runs.value,
+    ba1:b1balls.value,
+    b2:batsman2.value,
+    r2:b2runs.value,
+    ba2:b2balls.value,
+    bow:bowler.value,
+    total:total.value
+  };
+  localStorage.setItem("live", JSON.stringify(data));
+  alert("Updated");
+}
+
+// LIVE SHOW
+function openLive(){
+  document.getElementById("livePopup").style.display="block";
+
+  var d = JSON.parse(localStorage.getItem("live")) || {};
+  var t1 = localStorage.getItem("team1") || "Team A";
+
+  document.getElementById("liveTeam").innerText = t1 + " Batting";
+
+  document.getElementById("lb1").innerText=d.b1||"-";
+  document.getElementById("lr1").innerText=d.r1||"0";
+  document.getElementById("lba1").innerText=d.ba1||"0";
+
+  document.getElementById("lb2").innerText=d.b2||"-";
+  document.getElementById("lr2").innerText=d.r2||"0";
+  document.getElementById("lba2").innerText=d.ba2||"0";
+
+  document.getElementById("lbow").innerText=d.bow||"-";
+  document.getElementById("ltotal").innerText=d.total||"0/0";
+}
+
+function closeLive(){
+  document.getElementById("livePopup").style.display="none";
+}
+
+// START
+window.onload = loadTeams;
+
+</script>
+
+</body>
+</html>
